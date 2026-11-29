@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14244a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <title>Street Rush</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script src="vendor/peerjs.min.js" defer></script>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="ui">
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-score"><span id="hudScore">0</span><b id="hudMult" class="hidden">x2</b></div>
+        <button id="pauseBtn" class="icon-btn" aria-label="Pause">❚❚</button>
+        <div class="hud-coins"><i class="coin-ico"></i><span id="hudCoins">0</span></div>
+      </div>
+      <div id="powerbars"></div>
+      <div id="raceBar" class="hidden">
+        <div class="rb-track"><span class="rb-me"></span><span class="rb-opp"></span><i>🏁</i></div>
+        <div id="raceLeft">0 m</div>
+      </div>
+      <button id="boardBtn" aria-label="Skateboard"><span class="bb-ico">🛹</span><span id="boardCount">0</span><small>2× tippen</small></button>
+    </div>
+
+    <!-- Hauptmenü -->
+    <div id="menu" class="screen">
+      <div class="topbar">
+        <div class="pill"><i class="coin-ico"></i><span class="js-coins">0</span></div>
+        <div class="pill">🏆 <span id="menuBest">0</span></div>
+        <div class="pill">🛹 <span class="js-boards">0</span></div>
+        <button id="soundBtn" class="icon-btn" aria-label="Ton">🔊</button>
+      </div>
+      <div class="logo">
+        <h1>STREET<span>RUSH</span></h1>
+        <p id="themeLabel">🎄 Weihnachts-Edition</p>
+      </div>
+      <div class="menu-bottom">
+        <button id="playBtn" class="big-btn">SPIELEN</button>
+        <div class="menu-row">
+          <button id="shopBtn" class="tile-btn"><span>🛍️</span>Shop</button>
+          <button id="raceBtn" class="tile-btn"><span>⚔️</span>Rennen</button>
+          <button id="themeBtn" class="tile-btn"><span>🎨</span>Thema</button>
+          <button id="helpBtn" class="tile-btn"><span>❓</span>Hilfe</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop -->
+    <div id="shop" class="screen hidden">
+      <div class="panel shop-panel">
+        <div class="panel-head">
+          <button class="back-btn" data-back>‹</button>
+          <h2>Shop</h2>
+          <div class="pill"><i class="coin-ico"></i><span class="js-coins">0</span></div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="featured">Top-Skins</button>
+          <button class="tab" data-tab="gallery">Galerie ∞</button>
+          <button class="tab" data-tab="boards">Boards</button>
+          <button class="tab" data-tab="items">Upgrades</button>
+        </div>
+        <div class="shop-body">
+          <div class="grid" id="gridFeatured"></div>
+          <div class="grid hidden" id="gridGallery"></div>
+          <div class="grid hidden" id="gridBoards"></div>
+          <div class="list hidden" id="listItems"></div>
+        </div>
+      </div>
+      <div id="previewBar" class="preview-bar hidden">
+        <div><b id="pvName">Name</b><small id="pvRarity">Selten</small></div>
+        <button id="pvAction" class="mid-btn">Kaufen</button>
+      </div>
+    </div>
+
+    <!-- Themen -->
+    <div id="themes" class="screen hidden">
+      <div class="panel center-panel">
+        <div class="panel-head">
+          <button class="back-btn" data-back>‹</button>
+          <h2>Thema</h2>
+          <span></span>
+        </div>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+    </div>
+
+    <!-- Rennen -->
+    <div id="race" class="screen hidden">
+      <div class="panel center-panel">
+        <div class="panel-head">
+          <button class="back-btn" data-back>‹</button>
+          <h2>Rennen</h2>
+          <span></span>
+        </div>
+        <div class="race-body">
+          <p class="hint">Lauf gegen deine Freunde bis zum Ziel (1.800 m). Wer zuerst ankommt, gewinnt <b>500 Münzen</b>!</p>
+          <label class="field"><span>Dein Name</span><input id="nameInput" maxlength="14" placeholder="Name"></label>
+          <div id="raceStart">
+            <button id="hostBtn" class="mid-btn">Raum erstellen</button>
+            <div class="join-row">
+              <input id="codeInput" maxlength="5" placeholder="CODE" autocapitalize="characters">
+              <button id="joinBtn" class="mid-btn alt">Beitreten</button>
+            </div>
+            <button id="botBtn" class="mid-btn ghost">Übungsrennen gegen Bot</button>
+          </div>
+          <div id="raceLobby" class="hidden">
+            <div id="codeBox" class="code-box"><small>Raum-Code</small><b id="roomCode">-----</b><button id="copyBtn" class="small-btn">Kopieren</button></div>
+            <p id="lobbyStatus" class="status">Warte auf Mitspieler …</p>
+            <button id="startRaceBtn" class="mid-btn hidden">Rennen starten</button>
+            <button id="leaveBtn" class="mid-btn ghost">Verlassen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over -->
+    <div id="gameover" class="screen hidden">
+      <div class="panel center-panel result">
+        <h2 class="result-title">ERWISCHT!</h2>
+        <div id="newBest" class="badge hidden">NEUER REKORD!</div>
+        <div class="stats">
+          <div><small>Punkte</small><b id="goScore">0</b></div>
+          <div><small>Münzen</small><b id="goCoins">0</b></div>
+          <div><small>Strecke</small><b id="goDist">0 m</b></div>
+          <div><small>Rekord</small><b id="goBest">0</b></div>
+        </div>
+        <button id="reviveBtn" class="mid-btn gold">Weiterlaufen <i class="coin-ico"></i><span id="reviveCost">250</span></button>
+        <div class="menu-row two">
+          <button id="againBtn" class="mid-btn">Nochmal</button>
+          <button id="goMenuBtn" class="mid-btn ghost">Menü</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rennergebnis -->
+    <div id="raceResult" class="screen hidden">
+      <div class="panel center-panel result">
+        <h2 id="rrTitle" class="result-title">GEWONNEN!</h2>
+        <p id="rrText"></p>
+        <div class="stats">
+          <div><small>Zeit</small><b id="rrTime">0</b></div>
+          <div><small>Belohnung</small><b id="rrReward">0</b></div>
+        </div>
+        <div class="menu-row two">
+          <button id="rematchBtn" class="mid-btn">Revanche</button>
+          <button id="rrMenuBtn" class="mid-btn ghost">Menü</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause -->
+    <div id="pause" class="screen hidden">
+      <div class="panel center-panel result">
+        <h2 class="result-title">PAUSE</h2>
+        <button id="resumeBtn" class="mid-btn">Weiter</button>
+        <div class="menu-row two">
+          <button id="musicBtn" class="mid-btn ghost">Musik: an</button>
+          <button id="quitBtn" class="mid-btn ghost">Aufgeben</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hilfe -->
+    <div id="help" class="screen hidden">
+      <div class="panel center-panel">
+        <div class="panel-head">
+          <button class="back-btn" data-back>‹</button>
+          <h2>So geht's</h2>
+          <span></span>
+        </div>
+        <div class="help-grid">
+          <div><span>👈 👉</span><b>Wischen</b>Spur wechseln</div>
+          <div><span>👆</span><b>Nach oben</b>Springen</div>
+          <div><span>👇</span><b>Nach unten</b>Rollen / schnell landen</div>
+          <div><span>🛹</span><b>2× tippen</b>Skateboard (schützt 1× vor Unfall)</div>
+          <div><span>👟</span><b>Sprungschuhe</b>Nur damit kommst du direkt auf Züge</div>
+          <div><span>🚃</span><b>Rampen</b>Über gelbe Rampen auf die Züge laufen</div>
+          <div><span>👮</span><b>Kommissar</b>Seitlich anstoßen = stolpern. 2× kurz hintereinander = erwischt!</div>
+          <div><span>⌨️</span><b>PC</b>Pfeiltasten / WASD, Leertaste = Board</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="countdown" class="hidden"></div>
+    <div id="toast"></div>
+    <div id="loading">Lädt …</div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
